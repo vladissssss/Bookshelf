@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookShelf — бібліотека книг</title>
+</head>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<body>
+   <header>
+    <h1>BookShelf</h1>
+    <p>Твоя онлайн-бібліотека</p>
+</header>
+<main>
+    <section class="search-section">
+        <h2>Знайди свою наступну книгу</h2>
+
+        <input type="text" id="searchInput" placeholder="Введи назву книги або автора...">
+        <button id="clearSearch">Очистити</button>
+
+        <button>Шукати</button>
+    </section>
+    <section class="books-section">
+    <h2>Популярні книги</h2>
+    <div class="catalog-controls">
+    <button id="addBookButton">＋ Додати книгу</button>
+
+   <select id="genreFilter">
+    <option value="all">Усі жанри</option>
+    <option value="Фентезі">Фентезі</option>
+    <option value="Казка">Казка</option>
+    <option value="Детектив">Детектив</option>
+    <option value="Фантастика">Фантастика</option>
+</select>
+
+    <button id="sortBooks">Сортувати: від старих до нових</button>
+</div>
+<p id="noResults" style="display: none;">
+    Книг не знайдено
+</p>
+    <div class="books-container" id="booksContainer">
+</div>
+</section>
+
+<section class="favorites-section">
+    <h2>⭐ Мої улюблені книги (<span id="favoritesCount">0</span>)</h2>
+
+    <ul id="favoritesList"></ul>
+
+    <p id="emptyFavorites">
+        Ти ще не додав жодної книги в обране.
+    </p>
+</section>
+</main>
+
+<div id="addBookModal" class="book-modal">
+    <div class="modal-content">
+        <button id="closeAddBookModal" class="close-button">×</button>
+
+        <h2>Додати нову книгу</h2>
+
+        <form id="addBookForm">
+            <input type="text" id="newBookTitle" name="title" placeholder="Назва книги" required>
+
+            
+<input type="text" id="newBookAuthor" name="author" placeholder="Автор" required>
+
+            <select id="newBookGenre" name="genre" required>
+    <option value="" selected disabled>Обери жанр</option>
+    <option value="Фентезі">Фентезі</option>
+    <option value="Казка">Казка</option>
+    <option value="Детектив">Детектив</option>
+    <option value="Фантастика">Фантастика</option>
+</select>
+
+            <input type="number" id="newBookYear" name="year" placeholder="Рік видання" min="1" required>
+
+            <input type="url" id="newBookImage" name="image" placeholder="Посилання на обкладинку" required>
+            <button type="submit">Додати книгу</button>
+        </form>
+    </div>
+</div>
+
+<div id="bookModal" class="book-modal">
+    <div class="modal-content">
+        <button id="closeModal" class="close-button">×</button>
+
+        <img id="modalImage" src="" alt="Обкладинка книги">
+
+        <h2 id="modalTitle"></h2>
+
+        <p id="modalAuthor"></p>
+        <p id="modalGenre"></p>
+        <p id="modalYear"></p>
+
+        <p id="modalDescription"></p>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
