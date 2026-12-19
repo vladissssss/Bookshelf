@@ -76,7 +76,7 @@
 
             <input type="number" id="newBookYear" name="year" placeholder="Рік видання" min="1" required>
 
-            <input type="url" id="newBookImage" name="image" placeholder="Посилання на обкладинку" required>
+            <input type="file" id="newBookImage" name="image" accept="image/*">
             <button type="submit">Додати книгу</button>
         </form>
     </div>
@@ -95,6 +95,29 @@
         <p id="modalYear"></p>
 
         <p id="modalDescription"></p>
+    </div>
+</div>
+<div id="editBookModal" class="book-modal">
+    <div class="modal-content">
+        <button id="closeEditBookModal" class="close-button">×</button>
+
+        <h2>Редагувати книгу</h2>
+
+        <form id="editBookForm">
+            <input type="text" id="editBookTitle" name="title" placeholder="Назва книги" required>
+
+            <input type="text" id="editBookAuthor" name="author" placeholder="Автор" required>
+
+            <input type="text" id="editBookGenre" name="genre" placeholder="Жанр" required>
+
+            <input type="number" id="editBookYear" name="year" placeholder="Рік" required>
+
+            <input type="file" id="editBookImage" name="image" accept="image/*">
+
+            <textarea id="editBookDescription" name="description" placeholder="Опис книги"></textarea>
+
+            <button type="submit">Зберегти зміни</button>
+        </form>
     </div>
 </div>
 

@@ -14,6 +14,12 @@ const addBookModal = document.querySelector("#addBookModal");
 const addBookButton = document.querySelector("#addBookButton");
 const closeAddBookModal = document.querySelector("#closeAddBookModal");
 const addBookForm = document.querySelector("#addBookForm");
+const editBookModal = document.getElementById("editBookModal");
+const editBookForm = document.getElementById("editBookForm");
+const closeEditBookModal = document.getElementById("closeEditBookModal");
+closeEditBookModal.addEventListener("click", function() {
+    editBookModal.style.display = "none";
+});
 
 
 const modalImage = document.querySelector("#modalImage");
@@ -34,6 +40,31 @@ booksContainer.addEventListener("click", function(event) {
         modalDescription.textContent = bookCard.dataset.description;
 
         bookModal.style.display = "flex";
+    }
+        if (event.target.classList.contains("edit-button")) {
+        const bookCard = event.target.closest(".book-card");
+
+        editBookModal.style.display = "flex";
+
+        editBookForm.dataset.id = bookCard.dataset.id;
+
+        editBookForm.elements["title"].value =
+            bookCard.querySelector("h3").textContent;
+
+        editBookForm.elements["author"].value =
+            bookCard.querySelectorAll("p")[0].textContent.replace("Автор: ", "");
+
+        editBookForm.elements["genre"].value =
+            bookCard.querySelectorAll("p")[1].textContent.replace("Жанр: ", "");
+
+        editBookForm.elements["year"].value =
+            bookCard.querySelectorAll("p")[2].textContent.replace("Рік: ", "");
+
+        editBookForm.elements["image"].value =
+            bookCard.querySelector("img").src;
+
+        editBookForm.elements["description"].value =
+            bookCard.dataset.description;
     }
 });
 
@@ -238,6 +269,7 @@ async function loadBooks() {
             const bookCard = document.createElement("div");
 
             bookCard.classList.add("book-card");
+            bookCard.dataset.id = book.id;
             bookCard.dataset.description = book.description || "";
 
             bookCard.innerHTML = `
@@ -248,8 +280,19 @@ async function loadBooks() {
                 <p>Автор: ${book.author}</p>
                 <p>Жанр: ${book.genre}</p>
                 <p>Рік: ${book.year}</p>
+                <div class="rating" data-id="${book.id}">
+    ${[1, 2, 3, 4, 5].map(star => `
+        <button
+            type="button"
+            class="rating-star"
+            data-rating="${star}"
+        >${star <= Number(book.rating) ? "★" : "☆"}</button>
+    `).join("")}
+</div>
 
                 <button class="details-button">Детальніше</button>
+                <button class="delete-button">Видалити</button>
+                <button class="edit-button">Редагувати</button>
                 <button class="favorite-button">☆</button>
             `;
 
@@ -264,3 +307,86 @@ async function loadBooks() {
     }
 }
 loadBooks();
+booksContainer.addEventListener("click", async function(event) {
+
+    if (!event.target.classList.contains("rating-star")) return;
+
+    const bookCard = event.target.closest(".book-card");
+    const id = bookCard.dataset.id;
+    const rating = event.target.dataset.rating;
+
+    const formData = new FormData();
+    formData.append("id", id);
+    formData.append("rating", rating);
+
+    try {
+        const response = await fetch("rate_book.php", {
+            method: "POST",
+            body: formData
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            loadBooks();
+        } else {
+            alert(result.message);
+        }
+
+    } catch (error) {
+        console.error("Помилка рейтингу:", error);
+        alert("Не вдалося зберегти оцінку");
+    }
+});
+booksContainer.addEventListener("click", async function(event) {
+    if (!event.target.classList.contains("delete-button")) return;
+
+    const bookCard = event.target.closest(".book-card");
+    const id = bookCard.dataset.id;
+
+    const response = await fetch(`delete_book.php?id=${id}`, {
+        method: "DELETE"
+    });
+
+    const text = await response.text();
+console.log("Відповідь сервера:", text);
+
+const result = JSON.parse(text);
+
+    if (result.success) {
+        alert("Книгу видалено!");
+        loadBooks();
+    } else {
+        alert(result.message);
+    }
+});
+editBookForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const id = editBookForm.dataset.id;
+    const formData = new FormData(editBookForm);
+
+    try {
+        const response = await fetch(`update_book.php?id=${id}`, {
+    method: "POST",
+    body: formData
+});
+
+        const result = await response.json();
+
+        if (result.success) {
+            alert("Книгу успішно оновлено!");
+
+            editBookModal.style.display = "none";
+            editBookForm.reset();
+
+            loadBooks();
+        } else {
+            alert(result.message);
+        }
+
+    } catch (error) {
+        console.error("Помилка:", error);
+        alert("Не вдалося оновити книгу");
+    }
+});
